@@ -14,7 +14,7 @@
 
 .disk {
   margin: 4px 0;           
-  padding: 10px 0;
+  padding: 8px 6px;
   border-radius: 8px;
   color: #0f0000;
   font-weight: bold;
@@ -22,13 +22,12 @@
   transition: transform 0.2s, outline 0.2s;
   cursor: pointer;
   position: relative;
-  max-width: 90%;      
+  max-width: calc(100% - 24px); 
   min-width: 40px;     
   box-sizing: border-box;
-  left: 0;            
-  right: 0;          
-  width: calc(40px + (var(--disk) * 12px)); 
-  z-index: calc(var(--diskCount) - var(--disk)); 
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .disk.selected {
@@ -65,15 +64,20 @@
 
 .tower {
   background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  padding: 1rem 1.5rem;
-  min-width: 140px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   position: relative;
+  width: 200px;            
+  min-width: 140px;
   height: 320px;
+  border-radius: 12px;
+  padding-top: 16px;
+  padding-left: 12px;   
+  padding-right: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;     
+  box-sizing: border-box;
 }
 
 .tower h2 {
@@ -108,7 +112,9 @@
   width: 100%;
   display: flex;
   flex-direction: column-reverse;
+  align-items: center; 
   z-index: 1;
+  box-sizing: border-box;
 }
 
 .button {

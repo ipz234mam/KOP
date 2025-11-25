@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import useGameLogic from '../hooks/useGameLogic';
 import '../styles/GamePage.css';
 
 const diskColors = [
@@ -11,76 +12,134 @@ const diskColors = [
   'linear-gradient(90deg, #607d8b 0%, #90a4ae 100%)',
 ];
 
-function GamePage({ setCurrentPage }) {
-  const [diskCount, setDiskCount] = useState(3);
-  const [selectedDisk, setSelectedDisk] = useState(null);
+function GamePage({ setCurrentPage, settings, setResults }) {
+  const {
+    diskCount,
+    setDiskCount,
+    stacks,
+    selected,
+    moveCount,
+    reset,
+    selectTopDisk,
+    cancelSelection,
+    canMoveTo,
+    moveTo,
+  } = useGameLogic(settings.diskCount);
 
-  const disks = Array.from({ length: diskCount }, (_, i) => diskCount - i);
+  
+  React.useEffect(() => {
+    if (settings.diskCount !== diskCount) {
+      setDiskCount(settings.diskCount);
+    }
+    
+  }, [settings.diskCount]);
 
-  const handleSelect = (disk) => {
-    setSelectedDisk(disk);
+  
+  React.useEffect(() => {
+    const isWinningPeg = (peg) => {
+      if (peg.length !== diskCount) return false;
+      for (let i = 0; i < diskCount; i += 1) {
+        if (peg[i] !== diskCount - i) return false;
+      }
+      return true;
+    };
+
+    const startingPegIndex = 0;
+    const winningPegIndex = stacks.findIndex((peg, idx) => idx !== startingPegIndex && isWinningPeg(peg));
+
+    if (winningPegIndex !== -1) {
+      setResults({ moves: moveCount, diskCount, winningPeg: winningPegIndex });
+      setCurrentPage('results');
+    }
+  }, [stacks, diskCount, moveCount, setResults, setCurrentPage]);
+
+  const onTowerClick = idx => {
+    if (selected) {
+      
+      if (canMoveTo(idx)) {
+        moveTo(idx);
+      } else {
+        
+        cancelSelection();
+      }
+      return;
+    }
+    
+    selectTopDisk(idx);
+  };
+
+  const onFinish = () => {
+    setResults({ moves: moveCount, diskCount });
+    setCurrentPage('results');
   };
 
   return (
     <div className="game-page">
       <h1>Ханойські башти</h1>
-      <div style={{ marginBottom: '20px' }}>
-        <label htmlFor="diskCount" style={{ fontWeight: 'bold', marginRight: '10px' }}>
-          Кількість дисків:
-        </label>
-        <select
-          id="diskCount"
-          value={diskCount}
-          onChange={e => {
-            setDiskCount(Number(e.target.value));
-            setSelectedDisk(null);
-          }}
-          style={{ padding: '6px 12px', borderRadius: '6px', fontSize: '16px' }}
-        >
-          {[3,4,5,6,7].map(n => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
+
+      <div style={{ marginBottom: 12 }}>
+        <strong style={{ color: '#000' }}>Диски:</strong> {diskCount} &nbsp;&nbsp;
+        <strong style={{ color: '#000' }}>Рухи:</strong> {moveCount}
       </div>
-      <div className="towers">
-        <div className="tower" id="towerA">
-          <h2>Башта A</h2>
-          <div className="rod"></div>
-          <div className="disks-stack">
-            {disks.map((disk, idx) => (
-              <div
-                key={disk}
-                className={`disk${selectedDisk === disk ? ' selected' : ''}`}
-                style={{
-                  width: `${60 + disk * 20}px`,
-                  background: diskColors[disk - 1],
-                  zIndex: diskCount - disk,
-                  left: `calc(50% - ${(60 + disk * 20)/2}px)`,
-                }}
-                onClick={() => handleSelect(disk)}
-              >
-                Диск {disk}
-              </div>
-            ))}
+
+      <div className="towers" role="group" aria-label="towers">
+        {stacks.map((peg, pegIdx) => (
+          <div
+            key={pegIdx}
+            className="tower"
+            onClick={() => onTowerClick(pegIdx)}
+            style={{ cursor: 'pointer' }}
+            aria-label={`Башта ${String.fromCharCode(65 + pegIdx)}`}
+          >
+            <div className="rod" />
+            <div className="disks-stack">
+              {peg.map((disk) => {
+                
+                const minPercent = 30; 
+                const maxPercent = 90; 
+                const scaleDenom = Math.max(1, diskCount - 1);
+                const widthPercent = Math.round(
+                  minPercent + ((disk - 1) / scaleDenom) * (maxPercent - minPercent)
+                );
+
+                return (
+                  <div
+                    key={`${pegIdx}-${disk}`}
+                    className={`disk${selected && selected.peg === pegIdx && selected.disk === disk ? ' selected' : ''}`}
+                    style={{
+                      width: `${widthPercent}%`,                   
+                      maxWidth: '100%',
+                      background: diskColors[(disk - 1) % diskColors.length],
+                      zIndex: 1000 - disk,
+                      margin: '4px auto',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    Диск {disk}
+                  </div>
+                );
+              })}
+            </div>
+            <h2 style={{ color: '#000', fontSize: '0.95rem', position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)', margin: 0 }}>
+              Башта {String.fromCharCode(65 + pegIdx)}
+            </h2>
           </div>
-        </div>
-        <div className="tower" id="towerB">
-          <h2>Башта B</h2>
-          <div className="rod"></div>
-        </div>
-        <div className="tower" id="towerC">
-          <h2>Башта C</h2>
-          <div className="rod"></div>
-        </div>
+        ))}
       </div>
-      {selectedDisk && (
-        <div style={{ margin: '20px', fontWeight: 'bold', color: '#007bff' }}>
-          Вибрано: Диск {selectedDisk}
+
+      <div style={{ marginTop: 18 }}>
+        <button className="button" onClick={() => reset(diskCount)}>
+          Скинути
+        </button>
+        <button className="button" style={{ marginLeft: 12 }} onClick={onFinish}>
+          Завершити гру
+        </button>
+      </div>
+      {selected && (
+        <div style={{ marginTop: 12, color: '#007bff', fontWeight: 'bold' }}>
+          Вибрано: Диск {selected.disk} з Башти {String.fromCharCode(65 + selected.peg)}
         </div>
       )}
-      <button className="button" onClick={() => setCurrentPage('results')}>
-        Завершити гру
-      </button>
     </div>
   );
 }
