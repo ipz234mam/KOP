@@ -1,10 +1,11 @@
+/* Кореневі змінні для кольорів та шрифтів */
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(2, 0, 0, 0.87);
   background-color: #242424;
 
   font-synthesis: none;
@@ -13,6 +14,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Стилі для посилань */
 a {
   font-weight: 500;
   color: #646cff;
@@ -22,6 +24,7 @@ a:hover {
   color: #535bf2;
 }
 
+/* Стилі для тіла */
 body {
   margin: 0;
   display: flex;
@@ -30,11 +33,13 @@ body {
   min-height: 100vh;
 }
 
+/* Стилі для заголовків h1 */
 h1 {
   font-size: 3.2em;
   line-height: 1.1;
 }
 
+/* Стилі для кнопок */
 button {
   border-radius: 8px;
   border: 1px solid transparent;

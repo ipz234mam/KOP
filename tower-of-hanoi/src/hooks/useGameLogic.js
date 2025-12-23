@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-
+/**
+ * 
+ * @param {number} initialDiskCount 
+ * @returns {Object} 
+ */
 export default function useGameLogic(initialDiskCount = 3) {
   const [diskCount, setDiskCount] = useState(initialDiskCount);
   const [stacks, setStacks] = useState([[], [], []]);
@@ -12,6 +16,10 @@ export default function useGameLogic(initialDiskCount = 3) {
     
   }, [diskCount]);
 
+  /**
+   * 
+   * @param {number} count 
+   */
   function initStacks(count) {
     const start = Array.from({ length: count }, (_, i) => count - i); 
     setStacks([start, [], []]);
@@ -19,11 +27,20 @@ export default function useGameLogic(initialDiskCount = 3) {
     setMoveCount(0);
   }
 
+  /**
+   * 
+   * @param {number} count 
+   */
   function reset(count = diskCount) {
     setDiskCount(count);
     initStacks(count);
   }
 
+  /**
+   * 
+   * @param {number} pegIndex 
+   * @returns {boolean} 
+   */
   function selectTopDisk(pegIndex) {
     const peg = stacks[pegIndex] || [];
     if (peg.length === 0) {
@@ -35,10 +52,16 @@ export default function useGameLogic(initialDiskCount = 3) {
     return true;
   }
 
+  
   function cancelSelection() {
     setSelected(null);
   }
 
+  /**
+   * Перевіряє, чи можна перемістити диск на цільову башту.
+   * @param {number} targetPeg - Індекс цільової башти.
+   * @returns {boolean} Чи можна перемістити.
+   */
   function canMoveTo(targetPeg) {
     if (!selected) return false;
     if (selected.peg === targetPeg) return false;
@@ -48,6 +71,11 @@ export default function useGameLogic(initialDiskCount = 3) {
     return !targetTop || targetTop > selected.disk;
   }
 
+  /**
+   * Переміщає вибраний диск на цільову башту.
+   * @param {number} targetPeg - Індекс цільової башти.
+   * @returns {boolean} Чи вдалося перемістити.
+   */
   function moveTo(targetPeg) {
     if (!selected) return false;
     if (!canMoveTo(targetPeg)) {

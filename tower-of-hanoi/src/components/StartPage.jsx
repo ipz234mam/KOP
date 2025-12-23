@@ -1,31 +1,38 @@
 import React from 'react';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 import '../styles/StartPage.css';
+import ConfigForm from './ConfigForm';
+
+const schema = yup.object().shape({
+  diskCount: yup.number().min(3).max(7).required(),
+  timed: yup.boolean().default(false),
+});
 
 function StartPage({ setCurrentPage, settings, setSettings }) {
+  const { control, handleSubmit } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: {
+      diskCount: settings?.diskCount ?? 3,
+      timed: !!settings?.timed,
+    },
+  });
+
+  const onSubmit = (data) => {
+    setSettings({
+      diskCount: Number(data.diskCount),
+      timed: !!data.timed,
+    });
+    setCurrentPage('game');
+  };
+
   return (
     <div className="start-page">
       <h1>Ханойські башти</h1>
-
-      <div style={{ marginTop: 16 }}>
-        <label htmlFor="diskCount" style={{ fontWeight: 'bold', marginRight: 8, color: '#000' }}>
-          Кількість дисків:
-        </label>
-        <select
-          id="diskCount"
-          value={settings.diskCount}
-          onChange={e => setSettings(prev => ({ ...prev, diskCount: Number(e.target.value) }))}
-          style={{ padding: '6px 10px', borderRadius: 6, fontSize: 16 }}
-        >
-          {[3, 4, 5, 6, 7].map(n => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </div>
-
+      <ConfigForm control={control} />
       <div style={{ marginTop: 20 }}>
-        <button className="button" onClick={() => setCurrentPage('game')}>
+        <button className="button" onClick={handleSubmit(onSubmit)}>
           Почати гру
         </button>
       </div>

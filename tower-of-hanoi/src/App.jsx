@@ -6,16 +6,16 @@ import ResultsPage from './components/ResultsPage';
 import './styles/App.css';
 
 function App() {
-  const { currentPage, setCurrentPage, settings, setSettings, results, setResults } = useAppState();
+  const { currentPage, setCurrentPage, settings, setSettings, results, addResult, clearResults } = useAppState();
 
   const renderPage = () => {
     switch (currentPage) {
       case 'start':
         return <StartPage setCurrentPage={setCurrentPage} settings={settings} setSettings={setSettings} />;
       case 'game':
-        return <GamePage setCurrentPage={setCurrentPage} settings={settings} setResults={setResults} />;
+        return <GamePage setCurrentPage={setCurrentPage} settings={settings} addResult={addResult} setSettings={setSettings} />;
       case 'results':
-        return <ResultsPage setCurrentPage={setCurrentPage} results={results} />;
+        return <ResultsPage setCurrentPage={setCurrentPage} results={results} clearResults={clearResults} />;
       default:
         return <StartPage setCurrentPage={setCurrentPage} settings={settings} setSettings={setSettings} />;
     }
