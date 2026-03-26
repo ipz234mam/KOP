@@ -17,6 +17,18 @@ function formatDate(ts) {
   return d.toLocaleString();
 }
 
+/**
+ * Сторінка таблиці результатів (ResultsPage).
+ * Відображає відсортований список попередніх ігор всіх користувачів, 
+ * які збережені у `localStorage` через `useGameStore`.
+ * 
+ * Дозволяє:
+ * - Переглядати топ результатів (за кількістю ходів та часом).
+ * - Очищати всю історію результатів.
+ *
+ * @component
+ * @returns {JSX.Element} Таблиця рейтингу гравців.
+ */
 function ResultsPage() {
   const { userId } = useParams();
   const navigate = useNavigate();

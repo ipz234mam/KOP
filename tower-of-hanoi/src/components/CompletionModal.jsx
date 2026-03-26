@@ -2,6 +2,22 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { PartyPopper, Disc, RotateCcw, Clock, Target, Trophy, ArrowUpCircle, BarChart3, Home } from 'lucide-react';
 
+/**
+ * Модальне вікно перемоги (CompletionModal).
+ * Відображається, коли гравець успішно перемістив всі диски на іншу башту.
+ * Показує статистику гри (кількість ходів, час).
+ *
+ * @component
+ * @param {Object} props - Властивості компонента.
+ * @param {boolean} props.open - Чи відкрите модальне вікно.
+ * @param {Object} props.results - Об'єкт з фінальними результатами гри.
+ * @param {boolean} props.nextDisabled - Чи вимкнена кнопка "Наступний рівень".
+ * @param {function} props.onReplay - Функція для перезапуску.
+ * @param {function} props.onNext - Функція для переходу на наступний рівень.
+ * @param {function} props.onViewResults - Функція для перегляду таблиці результатів.
+ * @param {function} props.onExit - Функція для повернення в головне меню.
+ * @returns {JSX.Element|null} Вікно привітання гравця (за допомогою React Portal).
+ */
 export default function CompletionModal({ open, results, onReplay, onNext, onViewResults, onExit, nextDisabled }) {
   const containerRef = useRef(null);
   if (!containerRef.current) containerRef.current = document.createElement('div');

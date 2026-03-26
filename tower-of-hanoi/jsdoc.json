@@ -1,11 +1,14 @@
 {
-    "source": ["src"],
-    "destination": "./docs",
-    "recurse": true,
+    "source": {
+        "include": ["src"],
+        "includePattern": ".+\\.(js|jsx)$",
+        "excludePattern": "(^|\\/|\\\\)_"
+    },
     "opts": {
         "template": "templates/default",
         "encoding": "utf8",
         "destination": "./docs/",
         "recurse": true
-    }
+    },
+    "plugins": ["plugins/markdown"]
 }

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/ResultsPage.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/ResultsPage.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { BarChart3, User, Trophy, Gamepad2, Home, Trash2 } from 'lucide-react';
+import useGameStore from '../store/useGameStore';
+import styles from '../styles/ResultsPage.module.css';
+
+function formatDuration(sec) {
+  if (typeof sec !== 'number' || Number.isNaN(sec)) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleString();
+}
+
+/**
+ * Сторінка таблиці результатів (ResultsPage).
+ * Відображає відсортований список попередніх ігор всіх користувачів, 
+ * які збережені у `localStorage` через `useGameStore`.
+ * 
+ * Дозволяє:
+ * - Переглядати топ результатів (за кількістю ходів та часом).
+ * - Очищати всю історію результатів.
+ *
+ * @component
+ * @returns {JSX.Element} Таблиця рейтингу гравців.
+ */
+function ResultsPage() {
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  const results = useGameStore((s) => s.results);
+  const clearResults = useGameStore((s) => s.clearResults);
+  const [selectedIdx, setSelectedIdx] = React.useState(null);
+
+  const userResults = results.filter(
+    (r) => !r.userId || r.userId === userId
+  );
+
+  return (
+    &lt;div className={styles.resultsPage}>
+      &lt;div className={styles.card}>
+        &lt;h1 className={styles.title}>
+          &lt;BarChart3 size={28} style={{ marginRight: 10, verticalAlign: 'middle' }} />
+          Таблиця результатів
+        &lt;/h1>
+        &lt;p className={styles.userBadge}>
+          &lt;User size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} />
+          Гравець: &lt;strong>{decodeURIComponent(userId)}&lt;/strong>
+        &lt;/p>
+
+        {userResults.length === 0 ? (
+          &lt;div className={styles.emptyState}>
+            &lt;Trophy size={48} className={styles.emptyIcon} style={{ margin: '0 auto 1rem auto' }} />
+            &lt;p>Немає результатів. Зіграйте гру!&lt;/p>
+          &lt;/div>
+        ) : (
+          &lt;div className={styles.tableWrapper}>
+            &lt;table className={styles.table}>
+              &lt;thead>
+                &lt;tr>
+                  &lt;th>#&lt;/th>
+                  &lt;th>Диски&lt;/th>
+                  &lt;th>Ходи&lt;/th>
+                  &lt;th>Час&lt;/th>
+                  &lt;th>По часу&lt;/th>
+                  &lt;th>Дата&lt;/th>
+                &lt;/tr>
+              &lt;/thead>
+              &lt;tbody>
+                {userResults.map((r, idx) => (
+                  &lt;React.Fragment key={idx}>
+                    &lt;tr
+                      className={`${styles.row} ${selectedIdx === idx ? styles.rowActive : ''}`}
+                      onClick={() => setSelectedIdx(idx === selectedIdx ? null : idx)}
+                    >
+                      &lt;td>{idx + 1}&lt;/td>
+                      &lt;td>
+                        &lt;span className={styles.badge}>{r.diskCount ?? '—'}&lt;/span>
+                      &lt;/td>
+                      &lt;td>{r.moves ?? '—'}&lt;/td>
+                      &lt;td>{formatDuration(r.duration ?? 0)}&lt;/td>
+                      &lt;td>
+                        {typeof r.passedTime !== 'undefined' ? (
+                          &lt;span className={r.passedTime ? styles.statusOk : styles.statusFail}>
+                            {r.passedTime ? '✓' : '✗'}
+                          &lt;/span>
+                        ) : (
+                          '—'
+                        )}
+                      &lt;/td>
+                      &lt;td className={styles.dateCell}>{formatDate(r.createdAt)}&lt;/td>
+                    &lt;/tr>
+                    {selectedIdx === idx &amp;&amp; (
+                      &lt;tr className={styles.detailRow}>
+                        &lt;td colSpan={6}>
+                          &lt;div className={styles.detailContent}>
+                            &lt;div>Кількість дисків: &lt;strong>{r.diskCount ?? '—'}&lt;/strong>&lt;/div>
+                            &lt;div>Ходи: &lt;strong>{r.moves ?? '—'}&lt;/strong>&lt;/div>
+                            &lt;div>Час: &lt;strong>{formatDuration(r.duration ?? 0)}&lt;/strong>&lt;/div>
+                            &lt;div>Дата: &lt;strong>{formatDate(r.createdAt)}&lt;/strong>&lt;/div>
+                            {typeof r.passedTime !== 'undefined' &amp;&amp; (
+                              &lt;div>У межах цілі по часу: &lt;strong>{r.passedTime ? 'Так ✓' : 'Ні ✗'}&lt;/strong>&lt;/div>
+                            )}
+                            {typeof r.winningPeg !== 'undefined' &amp;&amp; (
+                              &lt;div>Переможна Башта: &lt;strong>{String.fromCharCode(65 + r.winningPeg)}&lt;/strong>&lt;/div>
+                            )}
+                          &lt;/div>
+                        &lt;/td>
+                      &lt;/tr>
+                    )}
+                  &lt;/React.Fragment>
+                ))}
+              &lt;/tbody>
+            &lt;/table>
+          &lt;/div>
+        )}
+
+        &lt;div className={styles.actions}>
+          &lt;button className={styles.btnPrimary} onClick={() => navigate(`/user/${userId}`)}>
+            &lt;Home size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+            На головну
+          &lt;/button>
+          &lt;button className={styles.btnPrimary} onClick={() => navigate(`/user/${userId}/game`)}>
+            &lt;Gamepad2 size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+            Грати
+          &lt;/button>
+          &lt;button
+            className={styles.btnDanger}
+            onClick={() => {
+              clearResults();
+              setSelectedIdx(null);
+            }}
+          >
+            &lt;Trash2 size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+            Скинути результати
+          &lt;/button>
+        &lt;/div>
+      &lt;/div>
+    &lt;/div>
+  );
+}
+
+export default ResultsPage;</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Button">Button</a></li><li><a href="global.html#GamePage">GamePage</a></li><li><a href="global.html#HomePage">HomePage</a></li><li><a href="global.html#ResultsPage">ResultsPage</a></li><li><a href="global.html#SettingsPage">SettingsPage</a></li><li><a href="global.html#StartPage">StartPage</a></li><li><a href="global.html#loadSettings">loadSettings</a></li><li><a href="global.html#setSettings">setSettings</a></li><li><a href="global.html#settings">settings</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Mar 26 2026 15:36:12 GMT+0200 (Восточная Европа, стандартное время)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

@@ -2,7 +2,18 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { Clock, RotateCcw, Home } from 'lucide-react';
 
-export default function LossModal({ open, onReplay, onExit }) {
+/**
+ * Модальне вікно поразки (LossModal).
+ * Відображається, коли гравець не встиг завершити гру за відведений час у режимі Timed Mode.
+ *
+ * @component
+ * @param {Object} props - Властивості компонента.
+ * @param {boolean} props.open - Чи відкрите модальне вікно.
+ * @param {function} props.onRestart - Функція для спроби зіграти ще раз (скидає таймер).
+ * @param {function} props.onHome - Функція для повернення до головного меню.
+ * @returns {JSX.Element|null} Вікно повідомлення про поразку (за допомогою React Portal).
+ */
+export default function LossModal({ open, onRestart, onHome }) {
   const containerRef = useRef(null);
   if (!containerRef.current) containerRef.current = document.createElement('div');
 

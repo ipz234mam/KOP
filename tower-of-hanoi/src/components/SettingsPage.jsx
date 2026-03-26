@@ -12,6 +12,19 @@ const schema = yup.object().shape({
   timed: yup.boolean().default(false),
 });
 
+/**
+ * Сторінка налаштувань гри (SettingsPage).
+ * Дозволяє гравцю:
+ * - Обрати кількість дисків (від 3 до 7).
+ * - Увімкнути або вимкнути гру на час.
+ * 
+ * Використовує `react-hook-form` для валідації (схема `yup`).
+ * Зберігає нові налаштування у глобальний `useGameStore`.
+ * Відображає попередній перегляд дисків залежно від обраної кількості.
+ *
+ * @component
+ * @returns {JSX.Element} Форма налаштувань параметрів гри.
+ */
 function SettingsPage() {
   const { userId } = useParams();
   const navigate = useNavigate();

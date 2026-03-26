@@ -9,6 +9,21 @@ import ResultsPage from './components/ResultsPage';
 import PrivacyPage from './components/PrivacyPage';
 import './index.css';
 
+/**
+ * Головний компонент додатку (App).
+ * Налаштовує роутинг (React Router) для всіх сторінок гри:
+ * - `/` - Головна сторінка (HomePage)
+ * - `/privacy` - Політика конфіденційності
+ * - `/user/:userId` - Меню користувача (StartPage)
+ * - `/user/:userId/settings` - Налаштування гри
+ * - `/user/:userId/game` - Ігрове поле
+ * - `/user/:userId/results` - Таблиця результатів
+ * 
+ * Також містить глобальний компонент згоди на використання Cookie (GDPR).
+ *
+ * @component
+ * @returns {JSX.Element} Дерево маршрутів додатку з Navbar/Footer/CookieConsent.
+ */
 function App() {
   return (
     <BrowserRouter>

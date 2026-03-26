@@ -98,6 +98,68 @@
 
         
             
+<h4 class="name" id="Button"><span class="type-signature">(constant) </span>Button<span class="type-signature"></span></h4>
+
+
+
+
+<div class="description">
+    <p>Primary UI component for user interaction</p>
+</div>
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="stories_Button.jsx.html">stories/Button.jsx</a>, <a href="stories_Button.jsx.html#line8">line 8</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+        
+            
 <h4 class="name" id="settings"><span class="type-signature"></span>settings<span class="type-signature"> :GameSettings</span></h4>
 
 
@@ -176,6 +238,826 @@
     
 
     
+    <h4 class="name" id="App"><span class="type-signature"></span>App<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Головний компонент додатку (App).
+Налаштовує роутинг (React Router) для всіх сторінок гри:</p>
+<ul>
+<li><code>/</code> - Головна сторінка (HomePage)</li>
+<li><code>/privacy</code> - Політика конфіденційності</li>
+<li><code>/user/:userId</code> - Меню користувача (StartPage)</li>
+<li><code>/user/:userId/settings</code> - Налаштування гри</li>
+<li><code>/user/:userId/game</code> - Ігрове поле</li>
+<li><code>/user/:userId/results</code> - Таблиця результатів</li>
+</ul>
+<p>Також містить глобальний компонент згоди на використання Cookie (GDPR).</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="App.jsx.html">App.jsx</a>, <a href="App.jsx.html#line27">line 27</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Дерево маршрутів додатку з Navbar/Footer/CookieConsent.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="GamePage"><span class="type-signature"></span>GamePage<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Основний ігровий компонент (GamePage).
+Відображає 3 башти (кілочки) та диски.
+Керує логікою перетягування дисків (Drag and Drop).
+Містить таймер (якщо увімкнено в налаштуваннях), лічильник ходів та вікно перемоги/поразки.</p>
+<p>Використовує кастомний хук <code>useGameLogic</code> для перевірки легальності ходів
+та відстеження стану гри.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="components_GamePage.jsx.html">components/GamePage.jsx</a>, <a href="components_GamePage.jsx.html#line34">line 34</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Ігрове поле Ханойських башт.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="HomePage"><span class="type-signature"></span>HomePage<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Компонент домашньої сторінки (HomePage).
+Відображає привітальний екран та форму введення імені користувача.
+Після вводу імені формує унікальний ідентифікатор гравця та перенаправляє на сторінку налаштувань.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="components_HomePage.jsx.html">components/HomePage.jsx</a>, <a href="components_HomePage.jsx.html#line18">line 18</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Інтерфейс головної сторінки з формою для імені.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+    <h5>Example</h5>
+    
+    <pre class="prettyprint"><code>return (
+  &lt;HomePage />
+)</code></pre>
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="ResultsPage"><span class="type-signature"></span>ResultsPage<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Сторінка таблиці результатів (ResultsPage).
+Відображає відсортований список попередніх ігор всіх користувачів,
+які збережені у <code>localStorage</code> через <code>useGameStore</code>.</p>
+<p>Дозволяє:</p>
+<ul>
+<li>Переглядати топ результатів (за кількістю ходів та часом).</li>
+<li>Очищати всю історію результатів.</li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="components_ResultsPage.jsx.html">components/ResultsPage.jsx</a>, <a href="components_ResultsPage.jsx.html#line32">line 32</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Таблиця рейтингу гравців.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="SettingsPage"><span class="type-signature"></span>SettingsPage<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Сторінка налаштувань гри (SettingsPage).
+Дозволяє гравцю:</p>
+<ul>
+<li>Обрати кількість дисків (від 3 до 7).</li>
+<li>Увімкнути або вимкнути гру на час.</li>
+</ul>
+<p>Використовує <code>react-hook-form</code> для валідації (схема <code>yup</code>).
+Зберігає нові налаштування у глобальний <code>useGameStore</code>.
+Відображає попередній перегляд дисків залежно від обраної кількості.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="components_SettingsPage.jsx.html">components/SettingsPage.jsx</a>, <a href="components_SettingsPage.jsx.html#line28">line 28</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Форма налаштувань параметрів гри.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="StartPage"><span class="type-signature"></span>StartPage<span class="signature">()</span><span class="type-signature"> &rarr; {JSX.Element}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Головне меню гравця (StartPage).
+Надає доступ до налаштувань, початку нової гри та таблиці результатів.
+Використовує динамічний роутинг на основі <code>{userId}</code> з параметрів URL.
+Отримує налаштування з глобального <code>useGameStore</code>.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="components_StartPage.jsx.html">components/StartPage.jsx</a>, <a href="components_StartPage.jsx.html#line30">line 30</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Сторінка меню користувача з основними ігровими опціями.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">JSX.Element</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+    <h5>Example</h5>
+    
+    <pre class="prettyprint"><code>// Роут: /user/:userId
+return (
+  &lt;StartPage />
+)</code></pre>
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="loadSettings"><span class="type-signature"></span>loadSettings<span class="signature">()</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Завантажує налаштування з localStorage.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="hooks_useAppState.js.html">hooks/useAppState.js</a>, <a href="hooks_useAppState.js.html#line9">line 9</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Об'єкт з diskCount та timed.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
     <h4 class="name" id="setSettings"><span class="type-signature"></span>setSettings<span class="signature">(newSettings)</span><span class="type-signature"></span></h4>
     
 
@@ -184,7 +1066,7 @@
 
 
 <div class="description">
-    Оновлює налаштування гри та зберігає їх у localStorage.
+    <p>Оновлює налаштування гри та зберігає їх у localStorage.</p>
 </div>
 
 
@@ -324,8 +1206,8 @@
 
 
 <div class="description">
-    Глобальний стор гри на основі Zustand.
-Керує налаштуваннями, результатами та поточним користувачем.
+    <p>Глобальний стор гри на основі Zustand.
+Керує налаштуваннями, результатами та поточним користувачем.</p>
 </div>
 
 
@@ -386,7 +1268,7 @@
 
             
 
-            <td class="description last">Кількість дисків (3-7)</td>
+            <td class="description last"><p>Кількість дисків (3-7)</p></td>
         </tr>
 
     
@@ -409,7 +1291,7 @@
 
             
 
-            <td class="description last">Чи активована гра на час</td>
+            <td class="description last"><p>Чи активована гра на час</p></td>
         </tr>
 
     
@@ -432,7 +1314,7 @@
 
             
 
-            <td class="description last">Кількість зроблених ходів</td>
+            <td class="description last"><p>Кількість зроблених ходів</p></td>
         </tr>
 
     
@@ -455,7 +1337,7 @@
 
             
 
-            <td class="description last">Кількість дисків у грі</td>
+            <td class="description last"><p>Кількість дисків у грі</p></td>
         </tr>
 
     
@@ -478,7 +1360,7 @@
 
             
 
-            <td class="description last">Тривалість у секундах</td>
+            <td class="description last"><p>Тривалість у секундах</p></td>
         </tr>
 
     
@@ -501,7 +1383,7 @@
 
             
 
-            <td class="description last">Чи витримано ліміт часу</td>
+            <td class="description last"><p>Чи витримано ліміт часу</p></td>
         </tr>
 
     
@@ -524,7 +1406,7 @@
 
             
 
-            <td class="description last">Ідентифікатор користувача</td>
+            <td class="description last"><p>Ідентифікатор користувача</p></td>
         </tr>
 
     
@@ -547,7 +1429,7 @@
 
             
 
-            <td class="description last">Таймштамп створення</td>
+            <td class="description last"><p>Таймштамп створення</p></td>
         </tr>
 
     
@@ -616,13 +1498,13 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#setSettings">setSettings</a></li><li><a href="global.html#settings">settings</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Button">Button</a></li><li><a href="global.html#GamePage">GamePage</a></li><li><a href="global.html#HomePage">HomePage</a></li><li><a href="global.html#ResultsPage">ResultsPage</a></li><li><a href="global.html#SettingsPage">SettingsPage</a></li><li><a href="global.html#StartPage">StartPage</a></li><li><a href="global.html#loadSettings">loadSettings</a></li><li><a href="global.html#setSettings">setSettings</a></li><li><a href="global.html#settings">settings</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Mar 26 2026 14:54:40 GMT+0200 (Восточная Европа, стандартное время)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Mar 26 2026 15:36:12 GMT+0200 (Восточная Европа, стандартное время)
 </footer>
 
 <script> prettyPrint(); </script>

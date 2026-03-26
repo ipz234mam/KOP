@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/CompletionModal.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/CompletionModal.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React, { useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
+import { PartyPopper, Disc, RotateCcw, Clock, Target, Trophy, ArrowUpCircle, BarChart3, Home } from 'lucide-react';
+
+/**
+ * Модальне вікно перемоги (CompletionModal).
+ * Відображається, коли гравець успішно перемістив всі диски на іншу башту.
+ * Показує статистику гри (кількість ходів, час).
+ *
+ * @component
+ * @param {Object} props - Властивості компонента.
+ * @param {boolean} props.open - Чи відкрите модальне вікно.
+ * @param {Object} props.results - Об'єкт з фінальними результатами гри.
+ * @param {boolean} props.nextDisabled - Чи вимкнена кнопка "Наступний рівень".
+ * @param {function} props.onReplay - Функція для перезапуску.
+ * @param {function} props.onNext - Функція для переходу на наступний рівень.
+ * @param {function} props.onViewResults - Функція для перегляду таблиці результатів.
+ * @param {function} props.onExit - Функція для повернення в головне меню.
+ * @returns {JSX.Element|null} Вікно привітання гравця (за допомогою React Portal).
+ */
+export default function CompletionModal({ open, results, onReplay, onNext, onViewResults, onExit, nextDisabled }) {
+  const containerRef = useRef(null);
+  if (!containerRef.current) containerRef.current = document.createElement('div');
+
+  useEffect(() => {
+    const node = containerRef.current;
+    document.body.appendChild(node);
+    return () => {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    };
+  }, []);
+
+  if (!open) return null;
+
+  return ReactDOM.createPortal(
+    &lt;div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'rgba(0,0,0,0.6)', zIndex: 4000, backdropFilter: 'blur(4px)',
+      }}
+    >
+      &lt;div style={{
+        width: 420, background: 'linear-gradient(135deg, #1e1e2e 0%, #2a2a4a 100%)',
+        color: '#e0e0e0', borderRadius: 16, padding: 28,
+        boxShadow: '0 12px 40px rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.1)',
+      }}>
+        &lt;h2 style={{ marginTop: 0, color: '#4ade80', fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: 10 }}>
+          &lt;PartyPopper size={28} />
+          Гра завершена!
+        &lt;/h2>
+        &lt;div style={{ marginTop: 12, lineHeight: 1.7, fontSize: '1.05rem' }}>
+          &lt;div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            &lt;Disc size={18} /> Диски: &lt;strong>{results?.diskCount ?? '—'}&lt;/strong>
+          &lt;/div>
+          &lt;div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            &lt;RotateCcw size={18} /> Рухи: &lt;strong>{results?.moves ?? '—'}&lt;/strong>
+          &lt;/div>
+          &lt;div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            &lt;Clock size={18} /> Час: &lt;strong>{typeof results?.duration === 'number' ? `${Math.floor(results.duration / 60)}:${String(results.duration % 60).padStart(2, '0')}` : '—'}&lt;/strong>
+          &lt;/div>
+          {typeof results?.passedTime !== 'undefined' &amp;&amp; (
+            &lt;div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              &lt;Target size={18} /> По часу: &lt;strong style={{ color: results.passedTime ? '#4ade80' : '#f87171' }}>{results.passedTime ? 'Так ✓' : 'Ні ✗'}&lt;/strong>
+            &lt;/div>
+          )}
+          {typeof results?.winningPeg !== 'undefined' &amp;&amp; (
+            &lt;div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              &lt;Trophy size={18} /> Переможна Башта: &lt;strong>{String.fromCharCode(65 + results.winningPeg)}&lt;/strong>
+            &lt;/div>
+          )}
+        &lt;/div>
+
+        &lt;div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', marginTop: 20, flexWrap: 'wrap' }}>
+          &lt;button onClick={onReplay} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #3b82f6, #2563eb)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem', transition: 'transform 0.2s' }}>
+            &lt;RotateCcw size={16} /> Почати знову
+          &lt;/button>
+          &lt;button onClick={onNext} disabled={nextDisabled} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: nextDisabled ? '#444' : 'linear-gradient(135deg, #22c55e, #16a34a)', color: '#fff', border: 'none', borderRadius: 10, cursor: nextDisabled ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '0.95rem', opacity: nextDisabled ? 0.5 : 1 }}>
+            &lt;ArrowUpCircle size={16} /> Наступний рівень
+          &lt;/button>
+          &lt;button onClick={onViewResults} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #6366f1, #4f46e5)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            &lt;BarChart3 size={16} /> Результати
+          &lt;/button>
+          &lt;button onClick={onExit} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #ef4444, #dc2626)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            &lt;Home size={16} /> Головне меню
+          &lt;/button>
+        &lt;/div>
+      &lt;/div>
+    &lt;/div>,
+    containerRef.current
+  );
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Button">Button</a></li><li><a href="global.html#GamePage">GamePage</a></li><li><a href="global.html#HomePage">HomePage</a></li><li><a href="global.html#ResultsPage">ResultsPage</a></li><li><a href="global.html#SettingsPage">SettingsPage</a></li><li><a href="global.html#StartPage">StartPage</a></li><li><a href="global.html#loadSettings">loadSettings</a></li><li><a href="global.html#setSettings">setSettings</a></li><li><a href="global.html#settings">settings</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Mar 26 2026 15:36:12 GMT+0200 (Восточная Европа, стандартное время)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

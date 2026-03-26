@@ -3,6 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { TowerControl, Rocket } from 'lucide-react';
 import styles from '../styles/HomePage.module.css';
 
+/**
+ * Компонент домашньої сторінки (HomePage).
+ * Відображає привітальний екран та форму введення імені користувача.
+ * Після вводу імені формує унікальний ідентифікатор гравця та перенаправляє на сторінку налаштувань.
+ *
+ * @component
+ * @example
+ * return (
+ *   <HomePage />
+ * )
+ * @returns {JSX.Element} Інтерфейс головної сторінки з формою для імені.
+ */
 function HomePage() {
   const [userName, setUserName] = useState('');
   const navigate = useNavigate();

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/GamePage.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/GamePage.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { 
+  TowerControl, User, Disc, RotateCcw, Clock, Hourglass, Settings, Home 
+} from 'lucide-react';
+import useGameLogic from '../hooks/useGameLogic';
+import useGameStore from '../store/useGameStore';
+import CompletionModal from './CompletionModal';
+import LossModal from './LossModal';
+import styles from '../styles/GamePage.module.css';
+
+const diskColors = [
+  'linear-gradient(135deg, #ff9800, #ffc107)',
+  'linear-gradient(135deg, #4caf50, #8bc34a)',
+  'linear-gradient(135deg, #2196f3, #00bcd4)',
+  'linear-gradient(135deg, #e91e63, #f06292)',
+  'linear-gradient(135deg, #9c27b0, #ba68c8)',
+  'linear-gradient(135deg, #795548, #a1887f)',
+  'linear-gradient(135deg, #607d8b, #90a4ae)',
+];
+
+/**
+ * Основний ігровий компонент (GamePage).
+ * Відображає 3 башти (кілочки) та диски. 
+ * Керує логікою перетягування дисків (Drag and Drop).
+ * Містить таймер (якщо увімкнено в налаштуваннях), лічильник ходів та вікно перемоги/поразки.
+ * 
+ * Використовує кастомний хук `useGameLogic` для перевірки легальності ходів
+ * та відстеження стану гри.
+ *
+ * @component
+ * @returns {JSX.Element} Ігрове поле Ханойських башт.
+ */
+function GamePage() {
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  const settings = useGameStore((s) => s.settings);
+  const setSettings = useGameStore((s) => s.setSettings);
+  const addResult = useGameStore((s) => s.addResult);
+
+  const {
+    diskCount,
+    setDiskCount,
+    stacks,
+    selected,
+    moveCount,
+    reset,
+    selectTopDisk,
+    cancelSelection,
+    canMoveTo,
+    moveTo,
+  } = useGameLogic(settings.diskCount);
+
+  const [startTime, setStartTime] = React.useState(() => Date.now());
+  const [elapsedSec, setElapsedSec] = React.useState(0);
+
+  const targetTimeSec = settings.timed ? { 3: 30, 4: 45, 5: 60, 6: 120, 7: 180 }[diskCount] : null;
+  const [remainingTime, setRemainingTime] = React.useState(targetTimeSec || 0);
+
+  const [modalOpen, setModalOpen] = React.useState(false);
+  const [modalResults, setModalResults] = React.useState(null);
+  const [lossModalOpen, setLossModalOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setDiskCount(settings.diskCount);
+    reset(settings.diskCount);
+    setStartTime(Date.now());
+    setElapsedSec(0);
+    const newTarget = settings.timed ? { 3: 30, 4: 45, 5: 60, 6: 120, 7: 180 }[settings.diskCount] : 0;
+    setRemainingTime(newTarget);
+  }, [settings.diskCount]);
+
+  React.useEffect(() => {
+    const id = setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - startTime) / 1000));
+      if (settings.timed &amp;&amp; remainingTime > 0) {
+        setRemainingTime((prev) => prev - 1);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [startTime, remainingTime, settings.timed]);
+
+  React.useEffect(() => {
+    const isWinningPeg = (peg) => {
+      if (peg.length !== diskCount) return false;
+      for (let i = 0; i &lt; diskCount; i += 1) {
+        if (peg[i] !== diskCount - i) return false;
+      }
+      return true;
+    };
+
+    const startingPegIndex = 0;
+    const winningPegIndex = stacks.findIndex((peg, idx) => idx !== startingPegIndex &amp;&amp; isWinningPeg(peg));
+
+    if (winningPegIndex !== -1) {
+      const duration = Math.floor((Date.now() - (startTime || Date.now())) / 1000);
+      const passedTime = settings.timed ? duration &lt;= (targetTimeSec || 0) : true;
+      const res = { moves: moveCount, diskCount, winningPeg: winningPegIndex, duration, passedTime, userId };
+      addResult(res);
+      setModalResults(res);
+      setModalOpen(true);
+    }
+  }, [stacks, diskCount, moveCount, startTime, settings.timed, targetTimeSec]);
+
+  React.useEffect(() => {
+    if (settings.timed &amp;&amp; remainingTime &lt;= 0 &amp;&amp; !lossModalOpen) {
+      setLossModalOpen(true);
+    }
+  }, [remainingTime, settings.timed, lossModalOpen]);
+
+  const onTowerClick = (idx) => {
+    if (modalOpen || lossModalOpen) return;
+    if (selected) {
+      if (canMoveTo(idx)) {
+        moveTo(idx);
+      } else {
+        cancelSelection();
+      }
+      return;
+    }
+    selectTopDisk(idx);
+  };
+
+  const handleReplay = () => {
+    reset(diskCount);
+    setStartTime(Date.now());
+    setElapsedSec(0);
+    setRemainingTime(targetTimeSec || 0);
+    setModalOpen(false);
+  };
+
+  const handleNext = () => {
+    const next = Math.min(7, Math.max(3, diskCount + 1));
+    setSettings({ diskCount: next });
+    setModalOpen(false);
+  };
+
+  const handleViewResults = () => {
+    setModalOpen(false);
+    navigate(`/user/${userId}/results`);
+  };
+
+  const handleExit = () => {
+    setModalOpen(false);
+    navigate(`/user/${userId}`);
+  };
+
+  const handleLossReplay = () => {
+    reset(diskCount);
+    setStartTime(Date.now());
+    setElapsedSec(0);
+    setRemainingTime(targetTimeSec || 0);
+    setLossModalOpen(false);
+  };
+
+  const handleLossExit = () => {
+    navigate(`/user/${userId}`);
+    setLossModalOpen(false);
+  };
+
+  return (
+    &lt;div className={styles.gamePage}>
+      &lt;h1 className={styles.title}>
+        &lt;TowerControl size={32} style={{ marginRight: 10, verticalAlign: 'middle' }} />
+        Ханойські башти
+      &lt;/h1>
+
+      &lt;div className={styles.infoBar}>
+        &lt;div className={styles.infoBadge}>
+          &lt;User size={16} className={styles.infoLabel} />
+          &lt;span>{decodeURIComponent(userId)}&lt;/span>
+        &lt;/div>
+        &lt;div className={styles.infoBadge}>
+          &lt;Disc size={16} className={styles.infoLabel} />
+          &lt;span>{diskCount}&lt;/span>
+        &lt;/div>
+        &lt;div className={styles.infoBadge}>
+          &lt;RotateCcw size={16} className={styles.infoLabel} />
+          &lt;span>{moveCount}&lt;/span>
+        &lt;/div>
+        &lt;div className={styles.infoBadge}>
+          &lt;Clock size={16} className={styles.infoLabel} />
+          &lt;span>{Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}&lt;/span>
+        &lt;/div>
+        {settings.timed &amp;&amp; (
+          &lt;div className={`${styles.infoBadge} ${remainingTime &lt;= 10 ? styles.danger : ''}`}>
+            &lt;Hourglass size={16} className={styles.infoLabel} />
+            &lt;span>{remainingTime} сек&lt;/span>
+          &lt;/div>
+        )}
+      &lt;/div>
+
+      &lt;div className={styles.towers} role="group" aria-label="towers">
+        {stacks.map((peg, pegIdx) => (
+          &lt;div
+            key={pegIdx}
+            className={styles.tower}
+            onClick={() => onTowerClick(pegIdx)}
+            style={{ '--disk-count': diskCount }}
+            aria-label={`Башта ${String.fromCharCode(65 + pegIdx)}`}
+          >
+            &lt;div className={styles.rod} />
+            &lt;div className={styles.disksStack}>
+              {peg.map((disk) => {
+                const minPercent = 30;
+                const maxPercent = 90;
+                const scaleDenom = Math.max(1, diskCount - 1);
+                const widthPercent = Math.round(
+                  minPercent + ((disk - 1) / scaleDenom) * (maxPercent - minPercent)
+                );
+                return (
+                  &lt;div
+                    key={`${pegIdx}-${disk}`}
+                    className={`${styles.disk} ${selected &amp;&amp; selected.peg === pegIdx &amp;&amp; selected.disk === disk ? styles.selected : ''}`}
+                    style={{
+                      width: `${widthPercent}%`,
+                      background: diskColors[(disk - 1) % diskColors.length],
+                    }}
+                  >
+                    {disk}
+                  &lt;/div>
+                );
+              })}
+            &lt;/div>
+            &lt;h2 className={styles.towerLabel}>
+              Башта {String.fromCharCode(65 + pegIdx)}
+            &lt;/h2>
+          &lt;/div>
+        ))}
+      &lt;/div>
+
+      &lt;div className={styles.gameActions}>
+        &lt;button className={styles.btnAction} onClick={() => reset(diskCount)}>
+          &lt;RotateCcw size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          Скинути
+        &lt;/button>
+        &lt;button className={styles.btnAction} onClick={() => navigate(`/user/${userId}/settings`)}>
+          &lt;Settings size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          Налаштування
+        &lt;/button>
+        &lt;button className={styles.btnDanger} onClick={handleExit}>
+          &lt;Home size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          Меню
+        &lt;/button>
+      &lt;/div>
+
+      {selected &amp;&amp; (
+        &lt;div className={styles.selectionInfo}>
+          Вибрано: Диск {selected.disk} з Башти {String.fromCharCode(65 + selected.peg)}
+        &lt;/div>
+      )}
+
+      &lt;CompletionModal
+        open={modalOpen}
+        results={modalResults}
+        onReplay={handleReplay}
+        onNext={handleNext}
+        onViewResults={handleViewResults}
+        onExit={handleExit}
+        nextDisabled={diskCount >= 7}
+      />
+      &lt;LossModal open={lossModalOpen} onReplay={handleLossReplay} onExit={handleLossExit} />
+    &lt;/div>
+  );
+}
+
+export default GamePage;</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#App">App</a></li><li><a href="global.html#Button">Button</a></li><li><a href="global.html#GamePage">GamePage</a></li><li><a href="global.html#HomePage">HomePage</a></li><li><a href="global.html#ResultsPage">ResultsPage</a></li><li><a href="global.html#SettingsPage">SettingsPage</a></li><li><a href="global.html#StartPage">StartPage</a></li><li><a href="global.html#loadSettings">loadSettings</a></li><li><a href="global.html#setSettings">setSettings</a></li><li><a href="global.html#settings">settings</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Mar 26 2026 15:36:12 GMT+0200 (Восточная Европа, стандартное время)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

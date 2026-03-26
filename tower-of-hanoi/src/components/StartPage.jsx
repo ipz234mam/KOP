@@ -13,6 +13,20 @@ const schema = yup.object().shape({
   timed: yup.boolean().default(false),
 });
 
+/**
+ * Головне меню гравця (StartPage).
+ * Надає доступ до налаштувань, початку нової гри та таблиці результатів.
+ * Використовує динамічний роутинг на основі `{userId}` з параметрів URL.
+ * Отримує налаштування з глобального `useGameStore`.
+ *
+ * @component
+ * @example
+ * // Роут: /user/:userId
+ * return (
+ *   <StartPage />
+ * )
+ * @returns {JSX.Element} Сторінка меню користувача з основними ігровими опціями.
+ */
 function StartPage() {
   const { userId } = useParams();
   const navigate = useNavigate();
