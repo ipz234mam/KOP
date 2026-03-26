@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
+import { Clock, RotateCcw, Home } from 'lucide-react';
 
 export default function LossModal({ open, onReplay, onExit }) {
   const containerRef = useRef(null);
@@ -21,25 +22,27 @@ export default function LossModal({ open, onReplay, onExit }) {
       aria-modal="true"
       style={{
         position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'rgba(0,0,0,0.5)', zIndex: 4000,
+        background: 'rgba(0,0,0,0.6)', zIndex: 4000, backdropFilter: 'blur(4px)',
       }}
     >
-      <div style={{ width: 380, background: '#fff', color: '#000', borderRadius: 10, padding: 18, boxShadow: '0 8px 30px rgba(0,0,0,0.2)' }}>
-        <h2 style={{ marginTop: 0 }}>Час вийшов!</h2>
-        <p>Ви не встигли зібрати башту. Спробуйте ще раз.</p>
+      <div style={{
+        width: 400, background: 'linear-gradient(135deg, #2e1e1e 0%, #4a2a2a 100%)',
+        color: '#e0e0e0', borderRadius: 16, padding: 28,
+        boxShadow: '0 12px 40px rgba(0,0,0,0.4)', border: '1px solid rgba(255,100,100,0.2)',
+      }}>
+        <h2 style={{ marginTop: 0, color: '#f87171', fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Clock size={28} />
+          Час вийшов!
+        </h2>
+        <p style={{ fontSize: '1.05rem', lineHeight: 1.6 }}>Ви не встигли завершити гру вчасно. Спробуйте ще раз!</p>
 
-        <div
-          style={{
-            display: 'flex',
-            gap: 10,
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginTop: 16,
-            flexWrap: 'wrap',
-          }}
-        >
-          <button className="button" onClick={onReplay} style={{ background: '#007bff', color: '#fff' }}>Почати знову</button>
-          <button className="button" onClick={onExit} style={{ background: '#6c757d', color: '#fff' }}>Вийти до головного меню</button>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', marginTop: 20, flexWrap: 'wrap' }}>
+          <button onClick={onReplay} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 20px', background: 'linear-gradient(135deg, #3b82f6, #2563eb)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            <RotateCcw size={16} /> Почати знову
+          </button>
+          <button onClick={onExit} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 20px', background: 'linear-gradient(135deg, #6b7280, #4b5563)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            <Home size={16} /> Головне меню
+          </button>
         </div>
       </div>
     </div>,

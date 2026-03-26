@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
+import { PartyPopper, Disc, RotateCcw, Clock, Target, Trophy, ArrowUpCircle, BarChart3, Home } from 'lucide-react';
 
 export default function CompletionModal({ open, results, onReplay, onNext, onViewResults, onExit, nextDisabled }) {
   const containerRef = useRef(null);
@@ -21,37 +22,53 @@ export default function CompletionModal({ open, results, onReplay, onNext, onVie
       aria-modal="true"
       style={{
         position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'rgba(0,0,0,0.5)', zIndex: 4000,
+        background: 'rgba(0,0,0,0.6)', zIndex: 4000, backdropFilter: 'blur(4px)',
       }}
     >
-      <div style={{ width: 380, background: '#fff', color: '#000', borderRadius: 10, padding: 18, boxShadow: '0 8px 30px rgba(0,0,0,0.2)' }}>
-        <h2 style={{ marginTop: 0 }}>Гра завершена</h2>
-        <div style={{ marginTop: 8, lineHeight: 1.4 }}>
-          <div>Диски: {results?.diskCount ?? '—'}</div>
-          <div>Рухи: {results?.moves ?? '—'}</div>
-          <div>Час: {typeof results?.duration === 'number' ? `${Math.floor(results.duration/60)}:${String(results.duration%60).padStart(2,'0')}` : '—'}</div>
+      <div style={{
+        width: 420, background: 'linear-gradient(135deg, #1e1e2e 0%, #2a2a4a 100%)',
+        color: '#e0e0e0', borderRadius: 16, padding: 28,
+        boxShadow: '0 12px 40px rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.1)',
+      }}>
+        <h2 style={{ marginTop: 0, color: '#4ade80', fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <PartyPopper size={28} />
+          Гра завершена!
+        </h2>
+        <div style={{ marginTop: 12, lineHeight: 1.7, fontSize: '1.05rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Disc size={18} /> Диски: <strong>{results?.diskCount ?? '—'}</strong>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <RotateCcw size={18} /> Рухи: <strong>{results?.moves ?? '—'}</strong>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Clock size={18} /> Час: <strong>{typeof results?.duration === 'number' ? `${Math.floor(results.duration / 60)}:${String(results.duration % 60).padStart(2, '0')}` : '—'}</strong>
+          </div>
           {typeof results?.passedTime !== 'undefined' && (
-            <div>По часу: {results.passedTime ? 'Так' : 'Ні'}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Target size={18} /> По часу: <strong style={{ color: results.passedTime ? '#4ade80' : '#f87171' }}>{results.passedTime ? 'Так ✓' : 'Ні ✗'}</strong>
+            </div>
           )}
-          {typeof results?.winningPeg !== 'undefined' && <div>Переможна Башта: {String.fromCharCode(65 + results.winningPeg)}</div>}
+          {typeof results?.winningPeg !== 'undefined' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Trophy size={18} /> Переможна Башта: <strong>{String.fromCharCode(65 + results.winningPeg)}</strong>
+            </div>
+          )}
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            gap: 10,
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginTop: 16,
-            flexWrap: 'wrap',
-          }}
-        >
-          <button className="button" onClick={onReplay} style={{ background: '#007bff', color: '#fff' }}>Почати знову</button>
-          <button className="button" onClick={onNext} disabled={nextDisabled} style={{ background: nextDisabled ? '#ccc' : '#28a745', color: '#fff' }}>
-            Наступний рівень
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', marginTop: 20, flexWrap: 'wrap' }}>
+          <button onClick={onReplay} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #3b82f6, #2563eb)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem', transition: 'transform 0.2s' }}>
+            <RotateCcw size={16} /> Почати знову
           </button>
-          <button className="button" onClick={onViewResults} style={{ background: '#6c757d', color: '#fff' }}>Результати</button>
-          <button className="button" onClick={onExit} style={{ background: '#dc3545', color: '#fff' }}>Повернутися в головне меню</button>
+          <button onClick={onNext} disabled={nextDisabled} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: nextDisabled ? '#444' : 'linear-gradient(135deg, #22c55e, #16a34a)', color: '#fff', border: 'none', borderRadius: 10, cursor: nextDisabled ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '0.95rem', opacity: nextDisabled ? 0.5 : 1 }}>
+            <ArrowUpCircle size={16} /> Наступний рівень
+          </button>
+          <button onClick={onViewResults} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #6366f1, #4f46e5)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            <BarChart3 size={16} /> Результати
+          </button>
+          <button onClick={onExit} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: 'linear-gradient(135deg, #ef4444, #dc2626)', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}>
+            <Home size={16} /> Головне меню
+          </button>
         </div>
       </div>
     </div>,
