@@ -1,16 +1,36 @@
-# React + Vite
+# Tower of Hanoi — Ханойські башти
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Класична логічна гра-головоломка, розроблена на React з використанням сучасних паттернів проектування.
 
-Currently, two official plugins are available:
+## 🚀 Основні команди
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Команда | Опис |
+|---------|------|
+| `npm install` | Встановлення залежностей |
+| `npm run dev` | Запуск сервера для розробки |
+| `npm run build` | Збірка проекту для продакшну |
+| `npm run preview` | Перегляд зібраного проекту |
+| `npm run storybook` | Запуск Storybook для перегляду компонентів |
 
-## React Compiler
+## 🛠️ Конфігурація
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Проект використовує наступний стек технологій:
+- **React 18** + **Vite**
+- **Zustand**: Глобальне управління станом
+- **React Router**: Динамічна навігація
+- **CSS Modules**: Ізольовані стилі
+- **Lucide Icons**: Векторна іконографіка
+- **react-hook-form + yup**: Валідація форм
 
-## Expanding the ESLint configuration
+## ⚖️ Ліцензія
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Проект розповсюджується під ліцензією [MIT](LICENSE). 
+Детальний звіт про ліцензії залежностей можна знайти у файлі [license-report.md](license-report.md).
+
+## 👤 Авторство
+
+Розроблено студентом групи **ІПЗ-23-4** в рамках курсу "Компонентно-орієнтоване програмування".
+
+## 🛡️ Конфіденційність (GDPR)
+
+Ми дбаємо про ваші дані. Проект повністю відповідає нормам GDPR. Детальніше читайте у [PRIVACY.md](PRIVACY.md).
