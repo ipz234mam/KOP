@@ -1,20 +1,31 @@
 import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { 
+  TowerControl, User, Disc, RotateCcw, Clock, Hourglass, Settings, Home 
+} from 'lucide-react';
 import useGameLogic from '../hooks/useGameLogic';
-import '../styles/GamePage.css';
+import useGameStore from '../store/useGameStore';
 import CompletionModal from './CompletionModal';
 import LossModal from './LossModal';
+import styles from '../styles/GamePage.module.css';
 
 const diskColors = [
-  'linear-gradient(90deg, #ff9800 0%, #ffc107 100%)',
-  'linear-gradient(90deg, #4caf50 0%, #8bc34a 100%)',
-  'linear-gradient(90deg, #2196f3 0%, #00bcd4 100%)',
-  'linear-gradient(90deg, #e91e63 0%, #f06292 100%)',
-  'linear-gradient(90deg, #9c27b0 0%, #ba68c8 100%)',
-  'linear-gradient(90deg, #795548 0%, #a1887f 100%)',
-  'linear-gradient(90deg, #607d8b 0%, #90a4ae 100%)',
+  'linear-gradient(135deg, #ff9800, #ffc107)',
+  'linear-gradient(135deg, #4caf50, #8bc34a)',
+  'linear-gradient(135deg, #2196f3, #00bcd4)',
+  'linear-gradient(135deg, #e91e63, #f06292)',
+  'linear-gradient(135deg, #9c27b0, #ba68c8)',
+  'linear-gradient(135deg, #795548, #a1887f)',
+  'linear-gradient(135deg, #607d8b, #90a4ae)',
 ];
 
-function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
+function GamePage() {
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  const settings = useGameStore((s) => s.settings);
+  const setSettings = useGameStore((s) => s.setSettings);
+  const addResult = useGameStore((s) => s.addResult);
+
   const {
     diskCount,
     setDiskCount,
@@ -28,11 +39,10 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     moveTo,
   } = useGameLogic(settings.diskCount);
 
-  
   const [startTime, setStartTime] = React.useState(() => Date.now());
   const [elapsedSec, setElapsedSec] = React.useState(0);
 
-  const targetTimeSec = settings.timed ? {3:30,4:45,5:60,6:120,7:180}[diskCount] : null;
+  const targetTimeSec = settings.timed ? { 3: 30, 4: 45, 5: 60, 6: 120, 7: 180 }[diskCount] : null;
   const [remainingTime, setRemainingTime] = React.useState(targetTimeSec || 0);
 
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -44,7 +54,7 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     reset(settings.diskCount);
     setStartTime(Date.now());
     setElapsedSec(0);
-    const newTarget = settings.timed ? {3:30,4:45,5:60,6:120,7:180}[settings.diskCount] : 0;
+    const newTarget = settings.timed ? { 3: 30, 4: 45, 5: 60, 6: 120, 7: 180 }[settings.diskCount] : 0;
     setRemainingTime(newTarget);
   }, [settings.diskCount]);
 
@@ -52,7 +62,7 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     const id = setInterval(() => {
       setElapsedSec(Math.floor((Date.now() - startTime) / 1000));
       if (settings.timed && remainingTime > 0) {
-        setRemainingTime(prev => prev - 1);
+        setRemainingTime((prev) => prev - 1);
       }
     }, 1000);
     return () => clearInterval(id);
@@ -73,12 +83,12 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     if (winningPegIndex !== -1) {
       const duration = Math.floor((Date.now() - (startTime || Date.now())) / 1000);
       const passedTime = settings.timed ? duration <= (targetTimeSec || 0) : true;
-      const res = { moves: moveCount, diskCount, winningPeg: winningPegIndex, duration, passedTime };
-      if (typeof addResult === 'function') addResult(res);
+      const res = { moves: moveCount, diskCount, winningPeg: winningPegIndex, duration, passedTime, userId };
+      addResult(res);
       setModalResults(res);
       setModalOpen(true);
     }
-  }, [stacks, diskCount, moveCount,  startTime, settings.timed, targetTimeSec]);
+  }, [stacks, diskCount, moveCount, startTime, settings.timed, targetTimeSec]);
 
   React.useEffect(() => {
     if (settings.timed && remainingTime <= 0 && !lossModalOpen) {
@@ -86,11 +96,8 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     }
   }, [remainingTime, settings.timed, lossModalOpen]);
 
-  /**
-   * Обробляє натискання на башту для вибору або переміщення диска.
-   * @param {number} idx 
-   */
-  const onTowerClick = idx => {
+  const onTowerClick = (idx) => {
+    if (modalOpen || lossModalOpen) return;
     if (selected) {
       if (canMoveTo(idx)) {
         moveTo(idx);
@@ -102,15 +109,6 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     selectTopDisk(idx);
   };
 
-  
-  const onFinish = () => {
-    const duration = Math.floor((Date.now() - (startTime || Date.now())) / 1000);
-    const passedTime = settings.timed ? duration <= (targetTimeSec || 0) : true;
-    if (typeof addResult === 'function') addResult({ moves: moveCount, diskCount, duration, passedTime });
-    setCurrentPage('results');
-  };
-
-  
   const handleReplay = () => {
     reset(diskCount);
     setStartTime(Date.now());
@@ -119,28 +117,22 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     setModalOpen(false);
   };
 
-  
   const handleNext = () => {
     const next = Math.min(7, Math.max(3, diskCount + 1));
-    if (setSettings) {
-      setSettings(prev => ({ ...(prev || {}), diskCount: next }));
-    }
+    setSettings({ diskCount: next });
     setModalOpen(false);
   };
 
-  
   const handleViewResults = () => {
     setModalOpen(false);
-    setCurrentPage('results');
+    navigate(`/user/${userId}/results`);
   };
 
-  
   const handleExit = () => {
     setModalOpen(false);
-    setCurrentPage('start');
+    navigate(`/user/${userId}`);
   };
 
-  
   const handleLossReplay = () => {
     reset(diskCount);
     setStartTime(Date.now());
@@ -149,38 +141,54 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
     setLossModalOpen(false);
   };
 
-  
   const handleLossExit = () => {
-    setCurrentPage('start');
+    navigate(`/user/${userId}`);
     setLossModalOpen(false);
   };
 
   return (
-    <div className="game-page">
-      <h1>Ханойські башти</h1>
+    <div className={styles.gamePage}>
+      <h1 className={styles.title}>
+        <TowerControl size={32} style={{ marginRight: 10, verticalAlign: 'middle' }} />
+        Ханойські башти
+      </h1>
 
-      <div style={{ marginBottom: 12 }}>
-        <strong style={{ color: '#000' }}>Диски:</strong> {diskCount} &nbsp;&nbsp;
-        <strong style={{ color: '#000' }}>Рухи:</strong> {moveCount} &nbsp;&nbsp;
-        <strong style={{ color: '#000' }}>Час:</strong> {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}
+      <div className={styles.infoBar}>
+        <div className={styles.infoBadge}>
+          <User size={16} className={styles.infoLabel} />
+          <span>{decodeURIComponent(userId)}</span>
+        </div>
+        <div className={styles.infoBadge}>
+          <Disc size={16} className={styles.infoLabel} />
+          <span>{diskCount}</span>
+        </div>
+        <div className={styles.infoBadge}>
+          <RotateCcw size={16} className={styles.infoLabel} />
+          <span>{moveCount}</span>
+        </div>
+        <div className={styles.infoBadge}>
+          <Clock size={16} className={styles.infoLabel} />
+          <span>{Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}</span>
+        </div>
         {settings.timed && (
-          <span style={{ marginLeft: 12, color: remainingTime <= 10 ? '#d9534f' : '#000' }}>
-            (Залишилось: {remainingTime} сек)
-          </span>
+          <div className={`${styles.infoBadge} ${remainingTime <= 10 ? styles.danger : ''}`}>
+            <Hourglass size={16} className={styles.infoLabel} />
+            <span>{remainingTime} сек</span>
+          </div>
         )}
       </div>
 
-      <div className="towers" role="group" aria-label="towers">
+      <div className={styles.towers} role="group" aria-label="towers">
         {stacks.map((peg, pegIdx) => (
           <div
             key={pegIdx}
-            className="tower"
+            className={styles.tower}
             onClick={() => onTowerClick(pegIdx)}
-            style={{ '--disk-count': diskCount, cursor: 'pointer' }}
+            style={{ '--disk-count': diskCount }}
             aria-label={`Башта ${String.fromCharCode(65 + pegIdx)}`}
           >
-            <div className="rod" />
-            <div className="disks-stack">
+            <div className={styles.rod} />
+            <div className={styles.disksStack}>
               {peg.map((disk) => {
                 const minPercent = 30;
                 const maxPercent = 90;
@@ -188,45 +196,44 @@ function GamePage({ setCurrentPage, settings, addResult, setSettings }) {
                 const widthPercent = Math.round(
                   minPercent + ((disk - 1) / scaleDenom) * (maxPercent - minPercent)
                 );
-
                 return (
                   <div
                     key={`${pegIdx}-${disk}`}
-                    className={`disk${selected && selected.peg === pegIdx && selected.disk === disk ? ' selected' : ''}`}
+                    className={`${styles.disk} ${selected && selected.peg === pegIdx && selected.disk === disk ? styles.selected : ''}`}
                     style={{
                       width: `${widthPercent}%`,
-                      maxWidth: '100%',
                       background: diskColors[(disk - 1) % diskColors.length],
-                      zIndex: 1000 - disk,
-                      margin: '4px auto',
-                      boxSizing: 'border-box',
-                      textAlign: 'center',
-                      color: '#000',
-                      fontWeight: 'bold',
                     }}
                   >
-                    Диск {disk}
+                    {disk}
                   </div>
                 );
               })}
             </div>
-            <h2 style={{ color: '#000', fontSize: '0.95rem', position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)', margin: 0 }}>
+            <h2 className={styles.towerLabel}>
               Башта {String.fromCharCode(65 + pegIdx)}
             </h2>
           </div>
         ))}
       </div>
 
-      <div style={{ marginTop: 18 }}>
-        <button className="button" onClick={() => reset(diskCount)}>
+      <div className={styles.gameActions}>
+        <button className={styles.btnAction} onClick={() => reset(diskCount)}>
+          <RotateCcw size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
           Скинути
         </button>
-        <button className="button" style={{ marginLeft: 12 }} onClick={onFinish}>
-          Завершити гру
+        <button className={styles.btnAction} onClick={() => navigate(`/user/${userId}/settings`)}>
+          <Settings size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          Налаштування
+        </button>
+        <button className={styles.btnDanger} onClick={handleExit}>
+          <Home size={18} style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          Меню
         </button>
       </div>
+
       {selected && (
-        <div style={{ marginTop: 12, color: '#007bff', fontWeight: 'bold' }}>
+        <div className={styles.selectionInfo}>
           Вибрано: Диск {selected.disk} з Башти {String.fromCharCode(65 + selected.peg)}
         </div>
       )}
