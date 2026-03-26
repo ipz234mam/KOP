@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
 
+/**
+ * Кастомний хук для керування логікою гри "Ханойські башти".
+ * 
+ * @param {number} initialDiskCount - Початкова кількість дисків.
+ * @returns {Object} Об'єкт зі станом та методами гри.
+ */
 export default function useGameLogic(initialDiskCount = 3) {
   const [diskCount, setDiskCount] = useState(initialDiskCount);
   const [stacks, setStacks] = useState([[], [], []]);

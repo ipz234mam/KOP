@@ -27,9 +27,31 @@ function loadResults() {
   }
 }
 
+/**
+ * Глобальний стор гри на основі Zustand.
+ * Керує налаштуваннями, результатами та поточним користувачем.
+ * 
+ * @typedef {Object} GameSettings
+ * @property {number} diskCount - Кількість дисків (3-7)
+ * @property {boolean} timed - Чи активована гра на час
+ * 
+ * @typedef {Object} GameResult
+ * @property {number} moves - Кількість зроблених ходів
+ * @property {number} diskCount - Кількість дисків у грі
+ * @property {number} duration - Тривалість у секундах
+ * @property {boolean} passedTime - Чи витримано ліміт часу
+ * @property {string} userId - Ідентифікатор користувача
+ * @property {number} createdAt - Таймштамп створення
+ */
+
 const useGameStore = create((set, get) => ({
+  /** @type {GameSettings} */
   settings: loadSettings(),
 
+  /**
+   * Оновлює налаштування гри та зберігає їх у localStorage.
+   * @param {Partial<GameSettings> | function(GameSettings): GameSettings} newSettings 
+   */
   setSettings: (newSettings) => {
     const updated =
       typeof newSettings === 'function'

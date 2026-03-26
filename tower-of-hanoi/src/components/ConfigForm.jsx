@@ -2,6 +2,13 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Timer } from 'lucide-react';
 
+/**
+ * Компонент форми конфігурації гри.
+ * 
+ * @param {Object} props - Властивості компонента
+ * @param {Object} props.control - Об'єкт керування формою від react-hook-form
+ * @returns {JSX.Element}
+ */
 export default function ConfigForm({ control }) {
   return (
     <div style={{

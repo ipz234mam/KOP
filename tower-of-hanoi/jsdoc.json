@@ -1,0 +1,11 @@
+{
+    "source": ["src"],
+    "destination": "./docs",
+    "recurse": true,
+    "opts": {
+        "template": "templates/default",
+        "encoding": "utf8",
+        "destination": "./docs/",
+        "recurse": true
+    }
+}
