@@ -1,27 +1,25 @@
 import React from 'react';
-import useAppState from './hooks/useAppState';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import HomePage from './components/HomePage';
 import StartPage from './components/StartPage';
+import SettingsPage from './components/SettingsPage';
 import GamePage from './components/GamePage';
 import ResultsPage from './components/ResultsPage';
-import './styles/App.css';
+import './index.css';
 
 function App() {
-  const { currentPage, setCurrentPage, settings, setSettings, results, addResult, clearResults } = useAppState();
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'start':
-        return <StartPage setCurrentPage={setCurrentPage} settings={settings} setSettings={setSettings} />;
-      case 'game':
-        return <GamePage setCurrentPage={setCurrentPage} settings={settings} addResult={addResult} setSettings={setSettings} />;
-      case 'results':
-        return <ResultsPage setCurrentPage={setCurrentPage} results={results} clearResults={clearResults} />;
-      default:
-        return <StartPage setCurrentPage={setCurrentPage} settings={settings} setSettings={setSettings} />;
-    }
-  };
-
-  return <div className="App">{renderPage()}</div>;
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/user/:userId" element={<StartPage />} />
+        <Route path="/user/:userId/settings" element={<SettingsPage />} />
+        <Route path="/user/:userId/game" element={<GamePage />} />
+        <Route path="/user/:userId/results" element={<ResultsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;
