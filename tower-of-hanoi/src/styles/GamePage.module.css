@@ -1,0 +1,208 @@
+/* GamePage.module.css */
+.gamePage {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6c63ff, #00d4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+}
+
+/* Інформаційна панель */
+.infoBar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.infoBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(22, 33, 62, 0.8);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+
+.infoBadge.danger {
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--accent-danger);
+  animation: pulse 1s infinite;
+}
+
+.infoLabel {
+  font-size: 1.1rem;
+}
+
+/* Башти */
+.towers {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.tower {
+  background: linear-gradient(180deg, rgba(22, 33, 62, 0.6), rgba(26, 26, 46, 0.8));
+  border: 1px solid var(--border-color);
+  position: relative;
+  width: 220px;
+  min-width: 160px;
+  height: calc(300px + (var(--disk-count, 3) - 3) * 40px);
+  border-radius: var(--radius-lg);
+  padding: 16px 12px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.tower:hover {
+  border-color: rgba(108, 99, 255, 0.3);
+  box-shadow: var(--shadow-md), 0 0 30px rgba(108, 99, 255, 0.08);
+}
+
+.rod {
+  width: 8px;
+  height: calc(180px + (var(--disk-count, 3) - 3) * 40px);
+  background: linear-gradient(180deg, #4a4a6a, #2a2a4a);
+  border-radius: 4px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 50px;
+  z-index: 0;
+}
+
+.disksStack {
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  z-index: 1;
+}
+
+.disk {
+  margin: 3px auto;
+  padding: 8px 6px;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
+  cursor: pointer;
+  max-width: calc(100% - 24px);
+  min-width: 40px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.disk:hover {
+  transform: scale(1.03);
+}
+
+.disk.selected {
+  outline: 3px solid var(--accent-secondary);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+  transform: scale(1.1) translateY(-4px);
+  z-index: 10;
+}
+
+.towerLabel {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 2;
+  letter-spacing: 0.5px;
+}
+
+/* Дії */
+.gameActions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btnAction {
+  padding: 10px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: rgba(22, 33, 62, 0.8);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btnAction:hover {
+  border-color: var(--accent-primary);
+  background: rgba(108, 99, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.btnDanger {
+  padding: 10px 20px;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: var(--radius-sm);
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--accent-danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btnDanger:hover {
+  background: rgba(248, 113, 113, 0.15);
+  transform: translateY(-2px);
+}
+
+.selectionInfo {
+  margin-top: 1rem;
+  color: var(--accent-secondary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 18px;
+  background: rgba(0, 212, 255, 0.08);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 212, 255, 0.15);
+  animation: fadeIn 0.3s ease-out;
+}
